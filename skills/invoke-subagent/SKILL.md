@@ -16,7 +16,7 @@ Call `subagent_run` rather than manually launching `pi` in tmux. It creates a tr
   - Use the same provider as the main session: `openai-codex` for GPT models or `zai-coding-cn` for GLM models. If the main session uses another provider or a model not listed below, stop and ask the user which model to use.
   - Verify exact model IDs with `pi --list-models`; never guess them.
   - Approved models, ordered from smallest to strongest:
-    - `openai-codex`: `gpt-6-luna` (small), `gpt-6.1-terra` (medium), `gpt-6.1-sol` (strong).
+    - `openai-codex`: `gpt-6-luna` (small), `gpt-6.1-terra` (medium), `gpt-6.2-sol` (strong).
     - `zai-coding-cn`: `glm-5.3-flash` (small), `glm-5.3` (strong; no vision capabilities).
   - Do not automatically escalate to a stronger model just because a task is difficult. If the main session uses a stronger approved model, you may use that model for a subagent when the task warrants it.
   - Do not use a model stronger than the main session's model unless the user explicitly asks.
