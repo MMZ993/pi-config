@@ -47,4 +47,4 @@ Prompt guidance (kept minimal; the `verify` skill owns verification methods): ar
 - `extensions/self-check.ts`, `extensions/goal.ts`
 - `test/self-check.test.ts`, `test/goal.test.ts`
 - `skills/verify/SKILL.md`
-- `docs/SUBAGENT_EXTENSION.md` (extension patterns)
+- `docs/BG_TERMINAL_EXTENSION.md` (extension patterns)
