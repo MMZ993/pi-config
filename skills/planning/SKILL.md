@@ -50,7 +50,7 @@ Write or update `.agents/PLAN.md` using this structure; omit tracker IDs when th
 <constraints, decisions, risks, dependencies, and carry-over context>
 ```
 
-For significant or multi-session plans, load `invoke-subagent` and request an independent review via `subagent_run` using a top-tier approved model and read-only tools, plus `bash` only for read-only tracker inspection. Review against the PRD, RULES, affected code, and existing backlog; address Critical and Important findings and present the revised plan. Skip review for small or single-session plans.
+For significant or multi-session plans, load `invoke-subagent` and request an independent review from a subagent started with `hc run --bg`, using a top-tier approved model and a read-only task (allow `bash` only for read-only tracker inspection, stated in the prompt). Review against the PRD, RULES, affected code, and existing backlog; address Critical and Important findings and present the revised plan. Skip review for small or single-session plans.
 
 Present the final plan and obtain user approval before execution. Once approved, `/dev` can begin.
 </output>
