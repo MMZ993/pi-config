@@ -17,7 +17,7 @@ Push as much concrete work as possible to subagents started through herdr-core (
 - **Testing** — run suites, write tests, reproduce failures.
 - **Review** — independent read-only review of subagent output; use the `request-review` snapshot pattern for significant changes.
 
-Run non-overlapping tasks in parallel, one `hc run --bg` per task, then `hc wait --children all` or one `hc wait` per child. Every task: one objective, expected output, allowed paths, explicit restrictions in the prompt (there is no tool allowlist), and the reply address for `hc send`.
+Run non-overlapping tasks in parallel, one `hc run --bg` per task, then `hc wait --children all` or one `hc wait` per child. Every task: one objective, expected output, allowed paths, a `--tools` allowlist matched to the task, restrictions restated in the prompt, and the reply address for `hc send` (or a `## Result` heading for children without `bash`).
 
 ## Keep for yourself
 
