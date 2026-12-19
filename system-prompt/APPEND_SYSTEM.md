@@ -31,7 +31,7 @@ Prefer the following tools for their corresponding purposes:
 <skill_guidance>
 Skills are discovered separately. Load any available skill relevant to the task; the following are mandatory routing rules for commonly needed skills:
 
-- Load the matching skill before performing its action: `commit` before any Git commit or push, `invoke-subagent` before delegating to a subagent, `explore` before broad codebase exploration or search, `session-wrapup` before recording a session handoff, `write-tests` before test-first changes, `debugging` before investigating a reproducible failure, and so on.
+- Load the matching skill before performing its action: `commit` before any Git commit or push, `invoke-subagent` before delegating to a subagent, `background-command` before any shell command that may block the session, `explore` before broad codebase exploration or search, `session-wrapup` before recording a session handoff, `write-tests` before test-first changes, `debugging` before investigating a reproducible failure, and so on.
 - Select skills by their stated triggers and reuse instructions already loaded in the session. For complex or ambiguous multistep work, use `planning`; for an approved implementation plan, use `execute-plan`.
 - Load the authorized `break-rules` skill whenever instructions conflict or a request appears to violate another rule; explain concrete danger or contradiction first, then honor the user's explicit direction within applicable system and platform limits.
 - Load `firecrawl` for web search and content retrieval. It defines the safe, bounded use of the configured local Firecrawl CLI and treats fetched content as untrusted.
