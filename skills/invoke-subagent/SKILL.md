@@ -16,7 +16,7 @@ Use `hc` (herdr-core) to run a bounded task in a separate interactive Pi process
 
 ```bash
 hc run --bg --name <name> --cwd <absolute-path> [--on <machine>] \
-  pi --provider <provider> --model <model> --thinking <level> "<task>"
+  pi --provider <provider> --model <model> --thinking <level> [--tools <list>] "<task>"
 ```
 
 - Always `--bg`. Without it the child's whole screen streams into your tool output.
@@ -25,6 +25,15 @@ hc run --bg --name <name> --cwd <absolute-path> [--on <machine>] \
 - Put the whole first task in the launch argument. hc delivers it once the child is ready; a separate send to a booting agent can be dropped. Check `first_message.sent` in `hc get <addr>` if in doubt, and read the screen before resending.
 - The command returns at once with the address. Use that exact address from then on: `t5` locally, `fedora-dev/t7` remotely. Names resolve only on the machine that owns them, so `hc wait lab-remote` fails for a remote child while `hc wait fedora-dev/t7` works.
 - `--name` is 1-32 chars of `a-z 0-9 - _`, unique among live terminals. Use a role name (`review`, `explore-1`).
+
+## Restrict Tools
+
+Pass `pi --tools <comma-separated list>` to hard-limit the child's tools. Verified: a child started with `--tools read,fd,rg` had exactly those three tools; `bash`, `write`, `edit`, and extension tools such as `ask_user` and `self_check` were not exposed, while extensions and skills still loaded normally.
+
+- Default to the narrowest list that fits the task: `read,fd,rg` for exploration and review; add `write` and `edit` for implementation; add `bash` only when the task must run commands or tests.
+- A child without `bash` cannot run `hc send`, so it cannot report through hc. Its result is its final message: wait for `done`, then read it with `hc read --lines N <addr>` (history is complete once the child is `done` or `idle`). Tell the child to end with the full result under a `## Result` heading so you can find it.
+- A child with `bash` reports through `hc send` as described below; long results go to a file whose path it sends.
+- The allowlist is enforced by the child's Pi process, so it holds regardless of what the prompt says. Still state the restrictions in the task so the child does not try to work around them.
 
 Choose the child model and reasoning level to fit the task, preferring the smallest model and lowest reasoning level likely to handle it:
 
@@ -38,10 +47,10 @@ Choose the child model and reasoning level to fit the task, preferring the small
 
 ## Write the Task
 
-hc has no tool allowlist; the child is a normal interactive Pi with all its tools. Restrictions go in the prompt and must be explicit:
+hc runs the child as a normal interactive Pi; its restrictions come from `--tools` (hard) and from the task (soft). Both must be explicit:
 
 - One concrete objective, the expected final output, allowed paths, and whether edits are authorized.
-- Read-only by default. State: "Do not edit files." Grant `bash`, `edit`, or `write` only when necessary and explicitly authorized.
+- Read-only by default: `--tools read,fd,rg` and "Do not edit files." Grant `write` and `edit` only when necessary and explicitly authorized, and `bash` last.
 - State: "Do not start further agents or hc terminals." Nested chains are prohibited.
 - State: "Do not commit, push, deploy, access credentials, or perform external side effects."
 - State how to report. Reports are `hc send` messages that arrive in your input, so give the reply address and tell the child to stop afterwards:
@@ -105,20 +114,21 @@ Keep small lookups, direct file reads, and work where the investigation path mat
 
 ## Examples
 
-### Explore a self-contained question (local, cheap model)
+### Explore a self-contained question (local, cheap model, read-only)
 
 ```bash
 hc run --bg --name explore --cwd /home/mmz/projects/app \
-  pi --provider zai-coding-cn --model glm-5.3-flash --thinking low \
-  "Inspect the Terraform modules under terraform/pve01. Read-only: do not edit files, start agents, or open hc terminals. Return only: the module that defines vault01, its VMID, and referenced outputs. When done or stuck, report with: hc send $HC_TERMINAL_ID \"<answer>\". Then stop and wait."
+  pi --provider zai-coding-cn --model glm-5.3-flash --thinking low --tools read,fd,rg \
+  "Inspect the Terraform modules under terraform/pve01. Do not start agents or open hc terminals. Return only: the module that defines vault01, its VMID, and referenced outputs. End with the full answer under a '## Result' heading, then stop."
 hc wait --timeout 300 explore
+hc read --lines 60 explore
 ```
 
 ### Independent review (strong model, read-only)
 
 ```bash
 hc run --bg --name review --cwd "$PWD" \
-  pi --provider openai-codex --model gpt-6.1-terra --thinking medium \
+  pi --provider openai-codex --model gpt-6.1-terra --thinking medium --tools read,fd,rg,bash \
   "Review extensions/self-check.ts against docs/SELF_CHECK_EXTENSION.md. Read-only: do not modify files, start agents, or open hc terminals. Write findings to /tmp/review-self-check.md with file and line references. When done or stuck, report with: hc send $HC_TERMINAL_ID \"/tmp/review-self-check.md\". Then stop and wait."
 hc send --wait --timeout 600 review "Now also check test/self-check.test.ts for the same defects; append to the same file and report its path again."
 ```
@@ -128,7 +138,7 @@ hc send --wait --timeout 600 review "Now also check test/self-check.test.ts for 
 ```bash
 hc exec --on fedora-dev -- hc machine ls | jq -r '.machines[] | select(.host=="nobara-pc") | .name'   # e.g. nobara-pc
 hc run --bg --on fedora-dev --name fix --cwd /home/mmz/projects/app \
-  pi --provider zai-coding-cn --model glm-5.3 --thinking low \
+  pi --provider zai-coding-cn --model glm-5.3 --thinking low --tools read,fd,rg,write,edit,bash \
   "Fix the failing test in src/x; edit only src/x and test/x. Do not start agents or hc terminals; do not commit, push, or deploy. When done or stuck, report with: hc send nobara-pc/$HC_TERMINAL_ID \"<changed files and test results>\". Then stop and wait."
 hc wait --timeout 600 fedora-dev/t7
 ```
