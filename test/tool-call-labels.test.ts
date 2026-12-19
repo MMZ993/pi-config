@@ -1,11 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import backgroundTerminal from "../extensions/bg-terminal/index.ts";
 import fileSearch from "../extensions/file-search.ts";
 import { createToolResultPreview } from "../src/tool-rendering/result-preview.ts";
 import {
-  formatBackgroundStartCall,
   formatFdCall,
   formatRgCall,
 } from "../src/tool-rendering/call-labels.ts";
@@ -13,10 +11,9 @@ import {
 test("tool call labels describe the requested operation", () => {
   assert.equal(formatFdCall({ pattern: "*.ts", path: "src", glob: true }), "fd *.ts src (glob)");
   assert.equal(formatRgCall({ pattern: "TODO", path: "extensions", fixedStrings: true }), 'rg "TODO" extensions (fixed strings)');
-  assert.equal(formatBackgroundStartCall({ command: "npm run test", title: "tests" }), "$ npm run test (tests)");
 });
 
-/** Verifies each affected extension supplies a visible TUI call renderer. */
+/** Verifies the file-search extension supplies a visible TUI call renderer. */
 function verifiesToolCallRenderers(): void {
   type Renderer = (parameters: Record<string, unknown>, theme: typeof theme) => { render(width: number): string[] };
   type ResultRenderer = (result: { content: Array<{ type: string; text?: string }> }, options: { expanded: boolean }, theme: typeof theme) => { render(width: number): string[] };
@@ -27,16 +24,14 @@ function verifiesToolCallRenderers(): void {
   };
   const theme = { fg: (_color: string, text: string) => text, bold: (text: string) => text };
   fileSearch(fakePi as never);
-  backgroundTerminal(fakePi as never);
 
   assert.equal(tools.get("fd")?.renderCall?.({ pattern: "*.ts", path: "src", glob: true }, theme).render(200).join("").trimEnd(), "fd *.ts src (glob)");
   assert.equal(tools.get("rg")?.renderCall?.({ pattern: "TODO", path: "src" }, theme).render(200).join("").trimEnd(), 'rg "TODO" src');
-  assert.equal(tools.get("bg_start")?.renderCall?.({ command: "npm run test", title: "tests" }, theme).render(200).join("").trimEnd(), "$ npm run test (tests)");
   assert.equal(tools.get("fd")?.renderResult?.({ content: [{ type: "text", text: "first" }] }, { expanded: false }, theme).render(200).join("").trimEnd(), "first");
   assert.equal(tools.get("rg")?.renderResult?.({ content: [{ type: "text", text: "first" }] }, { expanded: false }, theme).render(200).join("").trimEnd(), "first");
 }
 
-test("fd, rg, and background tools render their call arguments", verifiesToolCallRenderers);
+test("fd and rg render their call arguments and results", verifiesToolCallRenderers);
 
 test("collapsed result previews preserve the requested end of output and expand fully", () => {
   const theme = { fg: (_color: string, text: string) => text };

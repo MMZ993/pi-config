@@ -20,9 +20,6 @@ type RgCall = {
   context?: number;
 };
 
-/** Describes the launch arguments displayed for a background-command call. */
-type BackgroundStartCall = { command: string; title?: string };
-
 /** Produces a single-line, bounded summary suitable for a TUI tool-call header. */
 function summarize(value: string, maximumLength = 120): string {
   const compact = value.replace(/\s+/g, " ").trim();
@@ -53,12 +50,3 @@ export function formatRgCall(parameters: RgCall): string {
   return `rg ${JSON.stringify(summarize(parameters.pattern, 100))}${parameters.path ? ` ${parameters.path}` : ""}${options.length ? ` (${options.join(", ")})` : ""}`;
 }
 
-/** Formats a background command launch call and its optional user-facing title. */
-export function formatBackgroundStartCall(parameters: BackgroundStartCall): string {
-  return `$ ${summarize(parameters.command)}${parameters.title ? ` (${summarize(parameters.title, 80)})` : ""}`;
-}
-
-/** Formats a lifecycle-tool call which takes one stable run or job identifier. */
-export function formatIdCall(toolName: string, identifier: string): string {
-  return `${toolName} ${identifier}`;
-}
