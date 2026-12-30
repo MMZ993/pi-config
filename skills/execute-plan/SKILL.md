@@ -23,11 +23,11 @@ For each unchecked task:
 5. When implementation forces a design decision, resolve it and append it to the plan's Decision Log, reflecting the decision in the plan and keeping it a living document.
 6. Load and follow `verify` for the task's planned verification and relevant broader checks. Do not treat pre-existing failures as introduced failures; report them clearly.
 7. If verification fails, load and follow `debugging` before changing code again. Do not guess or make random symptom fixes.
-8. Mark the task complete in `.agents/PLAN.md` and close its linked work item or board task only after verification and required completion evidence pass.
+8. Mark the task complete in `.agents/PLAN.md`. Close a linked board task after verification passes; close a linked GitLab work item only once its change is merged (`work-tracking`).
 </task_loop>
 
 <completion>
-- When all tasks are complete, stop implementation and load and follow `request-review`.
+- When all tasks are complete, stop implementation, move any linked board task to Review, and load and follow `request-review`.
 - Address Critical and Important review findings, then repeat verification and review.
 - Commit only when explicitly requested and after review is clean; then load and follow `commit`.
 - If the repository uses handoff files, load and follow `session-wrapup`.

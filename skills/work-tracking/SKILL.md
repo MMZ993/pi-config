@@ -71,7 +71,8 @@ agents-tools tools call kanban_task_close --json '{"task_id": <id>}'
 
 Rules:
 
-- Create tasks in Planned. Move to Active when work starts, to Review when it awaits someone else, close when accepted.
+- Create tasks in Planned. Move to Active when work starts, to Review when the change is submitted for review or a pipeline, close when accepted.
+- Incomplete work stays in Active while someone continues it; move it back to Planned when nobody will, and post a `blocked` message for blockers that need someone else.
 - Moving a task into Done marks it done; moving it back to Active reopens it.
 - `kanban_task_get` reports `bucket_id 0` always. Read column membership with `kanban_tasks_list`.
 - Check `kanban_tasks_list` for an existing task before creating one.
@@ -114,6 +115,13 @@ agents-tools tools call board_resolve --json '{"id": "<record id>", "resolved": 
 4. Session: `.agents/HANDOFF.md` for the state the previous session left.
 
 State what you picked before working: a `kanban_task_comment_add` or a `glab issue note`.
+
+## When to close
+
+- A board task closes when its change is accepted (review passed and, where the workflow includes it, merged or deployed).
+- A GitLab work item for a code change closes when the change is merged, not when the session ends. If the session ends before commit or merge, leave it open and say so in the handoff.
+- A work item with no code change (question, investigation, decision) closes when the owner accepts the outcome.
+- An `agent-board` thread is resolved, never closed, when handled.
 
 ## References
 
