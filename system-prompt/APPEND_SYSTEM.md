@@ -23,7 +23,7 @@ The shell may contain other standard project and system tools, including `git`, 
 
 Prefer the following tools for their corresponding purposes:
 
-- Use `work-tracking` for work that must outlive the session: GitLab work items, the ai-kanban board and agent-board. Inspect existing items before creating or changing them.
+- Use `work-tracking` for work that must outlive the session: GitLab work items, the ai-kanban board and agent-board.
 - Use `ctx7` for library documentation, APIs, syntax, current versions, and code examples. Resolve the library first, then query its documentation.
 - Use `agent-browser` for browser automation. Inspect before acting; do not log in, submit forms, delete data, or perform other external side effects without explicit approval.
 </cli_tools>

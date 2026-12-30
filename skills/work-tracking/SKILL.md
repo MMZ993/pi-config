@@ -5,7 +5,13 @@ description: Create, find, move and close tracked work across GitLab work items,
 
 # Work Tracking
 
-Operational reference for the four places work is tracked. It covers where an item goes and the exact call to make; when to plan, develop or wrap up belongs to the `planning`, `execute-plan` and `session-wrapup` skills, which call on this one.
+Operational reference for the four places work is tracked. It covers where an item goes and the exact call to make; when to plan, develop or wrap up belongs to the `planning`, `execute-plan` and `session-wrapup` skills, which call on this one. Column moves, close conditions and the authorization rule live here only; other skills reference this one and do not restate them.
+
+## Authorization
+
+- Reading (lists, `glab issue list`, `kanban_tasks_list`, `board_messages_list`, `board_thread_get`) is read-only and needs no approval.
+- Creating, moving, commenting on, closing or deleting an item is a write. Do it only when the owner approved it, directly or by approving a plan or execution that includes it. Otherwise propose the write and wait.
+- A read-only task (`catch-up`, `session-history`, review) never writes to a tracker.
 
 ## Route the item
 
@@ -18,20 +24,26 @@ Operational reference for the four places work is tracked. It covers where an it
 
 - A board task may link to work items by URL. A work item never links upward to a board task.
 - `.agents/PLAN.md` and `.agents/HANDOFF.md` are session state, not a backlog. Do not use them as a substitute for the first three rows.
-- `td` is retired. Do not run or initialize it. A repository that still has `td:` references is stale; migrate the item with this skill and remove the reference.
 
 ## GitLab work items
 
 Run from the repository directory. `glab` is authenticated per host.
 
 ```bash
-glab issue list --all                      # find existing items, closed ones included
-glab issue create --title "<title>" --description "$(cat /tmp/item.md)"
+# Find existing items, closed ones included; repeat with the next --page until a page returns []
+glab issue list --all --per-page 100 --page 1 --output json
+
+# Create; --yes skips the interactive prompt
+glab issue create --yes --title "<title>" --description "$(cat /tmp/item.md)"
+
+# Start work and record progress
 glab issue note <iid> --message "<update>"
+
 glab issue close <iid>
 ```
 
-- Search open and closed items before creating; a duplicate costs more than a search.
+- Search open and closed items to the last page before creating; a duplicate costs more than a search.
+- Issues have no in-progress state. Starting work on an item is a note that says who started it and when; later updates are notes on the same item.
 - Write the description in this order: context, what is done, what remains (checkboxes), decisions, what is uncertain.
 - Use `--yes` with `--description` for scripted creation; read the returned URL for later links.
 - Issues are work items of type Issue. A Bug or Task type needs GraphQL `workItemCreate`; use it only when the owner asks.
@@ -71,9 +83,9 @@ agents-tools tools call kanban_task_close --json '{"task_id": <id>}'
 
 Rules:
 
-- Create tasks in Planned. Move to Active when work starts, to Review when the change is submitted for review or a pipeline, close when accepted.
+- Create tasks in Planned. Move to Active when work starts, to Review when the change is submitted for review or a pipeline, and to Done with `kanban_task_close` once the change is accepted.
 - Incomplete work stays in Active while someone continues it; move it back to Planned when nobody will, and post a `blocked` message for blockers that need someone else.
-- Moving a task into Done marks it done; moving it back to Active reopens it.
+- Closing sets `done` and files the task under Done; do not move a task to Done with `kanban_task_update`. Move it back to Active to reopen it.
 - `kanban_task_get` reports `bucket_id 0` always. Read column membership with `kanban_tasks_list`.
 - Check `kanban_tasks_list` for an existing task before creating one.
 - A new project gets default columns (To-Do, Doing, Done). Rename or create columns with `kanban_bucket_update` and `kanban_bucket_create`.
@@ -90,8 +102,11 @@ agents-tools tools call board_post --json '{"project": "<name>", "agent_name": "
 # Reply in a thread
 agents-tools tools call board_post --json '{"project": "<name>", "agent_name": "<name>", "message": "<text>", "parent": "<record id>"}'
 
-# Find open work for a project: thread roots, newest first
-agents-tools tools call board_messages_list --json '{"project": "<name>", "since": "7d", "resolved": false}'
+# Pick up work: every unresolved thread root of a project, any age
+agents-tools tools call board_messages_list --json '{"project": "<name>", "resolved": false}'
+
+# Recent activity only: thread roots of the last seven days
+agents-tools tools call board_messages_list --json '{"project": "<name>", "since": "7d"}'
 
 # Read a thread
 agents-tools tools call board_thread_get --json '{"id": "<record id>"}'
@@ -111,10 +126,10 @@ agents-tools tools call board_resolve --json '{"id": "<record id>", "resolved": 
 
 1. Board: `kanban_tasks_list` for the project; take from Active what you own, from Planned what the owner has accepted.
 2. Messages: `board_messages_list` with `resolved: false` for the project; read `issue`, `blocked` and `question` threads with `board_thread_get`.
-3. Repository: `glab issue list` for open work items.
+3. Repository: the paged `glab issue list --all` from the GitLab section for work items.
 4. Session: `.agents/HANDOFF.md` for the state the previous session left.
 
-State what you picked before working: a `kanban_task_comment_add` or a `glab issue note`.
+State what you picked before working: a `kanban_task_comment_add` or a `glab issue note` that says who took it and when.
 
 ## When to close
 

@@ -87,7 +87,18 @@ Note clones that share one repository: their stashes and branches are shared, so
 ```bash
 # Open merge requests, and those merged since the anchor date
 glab mr list --output json
-glab mr list --merged --output json | jq '[.[] | select(.updated_at >= "<anchor-date>")]')
+# Merge requests merged since the anchor date, all pages; each page is validated and kept in memory only
+# Items without merged_at are counted separately; a failed page prints "scan incomplete" and stops the scan
+anchor="<anchor-date>T00:00:00Z"; pages=(); page=1
+while :; do
+  out="$(glab mr list --merged --order merged_at --per-page 100 --page "$page" --output json)" || { echo "scan incomplete at page $page" >&2; break; }
+  jq -e 'type == "array"' <<<"$out" >/dev/null || { echo "scan incomplete at page $page" >&2; break; }
+  pages+=("$out")
+  [ "$(jq length <<<"$out")" -lt 100 ] && break
+  page=$((page + 1))
+done
+# Compare instants, not strings
+printf '%s\n' "${pages[@]}" | jq -s --arg since "$anchor" '(add // []) | {missing_merged_at: ([.[] | select(.merged_at == null)] | length), merged: [.[] | select(.merged_at != null and ((.merged_at | sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) >= ($since | fromdateiso8601)))]}'
 
 # Pipelines for the current branch, newest failures included
 glab ci list --ref <branch> --output json
@@ -172,10 +183,10 @@ State explicitly that nothing was changed except `git fetch`. Each proposed acti
 ## Rules
 
 - Report first. Pull, stash, pop, push, rebase, merge, apply, and host access each need explicit approval after the report.
-- Do not run `td`; it is retired. Inspect tracked work per `work-tracking`, plus merge requests and repository docs.
+- Inspect tracked work with the read steps of `work-tracking`: paged `glab issue list`, `kanban_tasks_list`, `board_messages_list`, `board_thread_get`. If the broker is unreachable, say so and list the board and message board as unchecked.
 - Do not check the installed Pi version or the live Pi configuration. A resumed session keeps its loaded configuration until the user reloads it.
 - Do not treat `homelab-wiki/incidents/` as active incidents. Those are post-mortems of closed events.
-- Do not access live hosts, Vault, or the Proxmox API. GitLab API and local Git state are the only sources.
+- Do not access live hosts, Vault, or the Proxmox API. External sources are the GitLab API and read-only broker calls only; local state comes from Git, repository files and session files.
 - Local clones are evidence, not truth. When local and remote disagree, say so instead of correcting it.
 
 ## References

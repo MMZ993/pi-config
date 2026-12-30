@@ -13,9 +13,10 @@ description: Record a completed development session in .agents/HANDOFF.md and re
 
 ## Reconcile tracking
 
-- For completed tasks with a board task link, close it with `work-tracking` only when verification passed. Leave a linked GitLab work item open until its change is merged.
-- Leave incomplete work in Active, or move it to Planned when nobody continues it; record its blocker or revised scope there.
-- Do not create new backlog items unless the user asks or the active project workflow requires it.
+- For each completed task with a linked work item or board task, reconcile its state with `work-tracking` against the actual evidence (review, merge, deployment, owner acceptance). Close only what meets the close conditions there.
+- Leave incomplete work open per `work-tracking` and record its blocker or revised scope.
+- List every linked item whose close condition is still unmet in the handoff, with the condition.
+- Route any proposed new backlog items through `work-tracking`.
 
 ## Documentation and handoff
 

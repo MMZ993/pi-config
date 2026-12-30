@@ -27,7 +27,7 @@ Machine-wide settings and the shared system prompt are managed separately by dot
 
 **Development** — iterate:
 
-- `/plan <scope>` — multi-step work. Creates `.agents/PLAN.md` and creates or updates linked work items and board tasks after confirmation.
+- `/plan <scope>` — multi-step work. Creates `.agents/PLAN.md`, links existing work items and board tasks, and names any to create; they are created after confirmation.
 - `/dev` — execute an approved plan with test-first implementation, verification, independent read-only review via the `request-review` skill, optional explicit commit, and session handoff. Requires `/plan` first.
 - `/build <task>` — one small, well-understood change; tests and verification without planning, review, handoff, or commit by default.
 - `/devops <task>` — infrastructure work with tiered confirmation for state-changing and destructive operations.
