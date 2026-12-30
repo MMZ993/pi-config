@@ -27,12 +27,12 @@ Machine-wide settings and the shared system prompt are managed separately by dot
 
 **Development** — iterate:
 
-- `/plan <scope>` — multi-step work. Creates `.agents/PLAN.md` and synchronizes `td` tasks after confirmation.
+- `/plan <scope>` — multi-step work. Creates `.agents/PLAN.md` and creates or updates linked work items and board tasks after confirmation.
 - `/dev` — execute an approved plan with test-first implementation, verification, independent read-only review via the `request-review` skill, optional explicit commit, and session handoff. Requires `/plan` first.
 - `/build <task>` — one small, well-understood change; tests and verification without planning, review, handoff, or commit by default.
 - `/devops <task>` — infrastructure work with tiered confirmation for state-changing and destructive operations.
 
-**Resuming:** every workflow re-reads `.agents/PRD.md`, `.agents/RULES.md`, `.agents/PLAN.md`, and `.agents/HANDOFF.md` when present. Resume multi-step work with `/plan` (it reconciles the existing plan and `td` backlog), then run `/dev` — in the same session if context allows, otherwise in a fresh session. Completed `/dev` sessions record carry-over in `.agents/HANDOFF.md` via the `session-wrapup` skill.
+**Resuming:** every workflow re-reads `.agents/PRD.md`, `.agents/RULES.md`, `.agents/PLAN.md`, and `.agents/HANDOFF.md` when present. Resume multi-step work with `/plan` (it reconciles the existing plan and linked work items and board tasks), then run `/dev` — in the same session if context allows, otherwise in a fresh session. Completed `/dev` sessions record carry-over in `.agents/HANDOFF.md` via the `session-wrapup` skill.
 
 ## Installation
 

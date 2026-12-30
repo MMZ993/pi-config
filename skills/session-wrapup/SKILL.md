@@ -1,6 +1,6 @@
 ---
 name: session-wrapup
-description: Record a completed development session in .agents/HANDOFF.md and reconcile its td tasks. Use after all planned work, verification, and review are complete.
+description: Record a completed development session in .agents/HANDOFF.md and reconcile its tracked work. Use after all planned work, verification, and review are complete.
 ---
 
 # Session Wrap-Up
@@ -13,7 +13,7 @@ description: Record a completed development session in .agents/HANDOFF.md and re
 
 ## Reconcile tracking
 
-- For completed tasks with `td:<task-id>` references, verify their state with `td task list` and close only tasks that have passed verification.
+- For completed tasks with a work item or board task link, close it with `work-tracking` only when it has passed verification.
 - Leave incomplete work open and record its blocker or revised scope.
 - Do not create new backlog items unless the user asks or the active project workflow requires it.
 

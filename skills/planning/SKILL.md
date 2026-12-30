@@ -8,16 +8,16 @@ description: Plan complex, ambiguous, or multistep implementation work before ex
 <context>
 - Load and follow `application-development`.
 - Read `.agents/PRD.md`, `.agents/RULES.md`, and `.agents/HANDOFF.md` when present.
-- If the repository uses `td`, run `td task list` to inspect the backlog. Do not initialize a tracker solely for this workflow.
+- Inspect open work items and board tasks with `work-tracking`; do not create a tracker for this workflow.
 - Inspect relevant code, dependencies, established patterns, and test conventions. Route broad exploration through `explore` and `codebase-memory` when practical; directly inspect the specific files the plan will change.
 - Use `ctx7` when a library, framework, API, syntax, or version decision requires current documentation.
 </context>
 
 <planning>
-- Derive work from approved requirements, carry-over context, and open tracker tasks when applicable.
+- Derive work from approved requirements, carry-over context, and open work items and board tasks when applicable.
 - If scope is unclear, ask one focused question before planning.
 - If `.agents/PLAN.md` contains unchecked tasks, carry them into the new plan or record them as carry-over in `## Notes` rather than silently dropping them.
-- If the repository uses `td`, create or update tasks without duplicates and include their IDs in the plan.
+- Create or update work items or board tasks with `work-tracking`, without duplicates, and put their URLs in the plan.
 - Each task must be a coherent unit that can reasonably complete in one session. Split tasks that affect more than three unrelated areas or require more than four distinct implementation steps.
 - Order tasks by dependency, with foundational work first. Independent tasks may run concurrently.
 - For each task, identify the intended behavior, likely affected modules or files, established patterns to follow, and the relevant test or verification command and expected outcome.
@@ -37,7 +37,7 @@ Write or update `.agents/PLAN.md` using this structure; omit tracker IDs when th
 <one sentence>
 
 ## Tasks
-- [ ] <implementation-level task> (td:<task-id>)
+- [ ] <implementation-level task> (<work item or board task URL, when tracked>)
   - Behavior: <expected observable outcome; reference PRD requirement IDs when they exist>
   - Scope: <full repo-relative paths and established patterns>
   - Interfaces: <new or changed signatures, types, or data shapes>

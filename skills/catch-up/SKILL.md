@@ -172,7 +172,7 @@ State explicitly that nothing was changed except `git fetch`. Each proposed acti
 ## Rules
 
 - Report first. Pull, stash, pop, push, rebase, merge, apply, and host access each need explicit approval after the report.
-- Do not run `td`; it is being retired. The backlog sources are `.agents/PLAN.md`, `.agents/HANDOFF.md`, GitLab issues and merge requests, and repository docs.
+- Do not run `td`; it is retired. Inspect tracked work per `work-tracking`, plus merge requests and repository docs.
 - Do not check the installed Pi version or the live Pi configuration. A resumed session keeps its loaded configuration until the user reloads it.
 - Do not treat `homelab-wiki/incidents/` as active incidents. Those are post-mortems of closed events.
 - Do not access live hosts, Vault, or the Proxmox API. GitLab API and local Git state are the only sources.

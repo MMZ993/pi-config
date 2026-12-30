@@ -35,7 +35,7 @@ When reconstructing so this or another agent can pick up mid-work, produce a res
 
 - **Task:** the original objective and any stated requirements.
 - **State at interruption:** what was completed and verified, what was in progress, last actions taken, and why the session ended (context exhausted, limit hit, model change, user stop).
-- **Current workspace state:** branch, uncommitted/staged changes, modified files, `.agents/PLAN.md` task checkboxes, `td` task state, and `.agents/HANDOFF.md` when present. Verify against the actual workspace, not just the transcript.
+- **Current workspace state:** branch, uncommitted/staged changes, modified files, `.agents/PLAN.md` task checkboxes, linked work item and board task state (`work-tracking`), and `.agents/HANDOFF.md` when present. Verify against the actual workspace, not just the transcript.
 - **Next steps:** the concrete remaining work in order, plus known risks, blockers, and rejected approaches to avoid repeating.
 - **Pointers:** session ID, timestamps, and file paths for the authoritative sources.
 

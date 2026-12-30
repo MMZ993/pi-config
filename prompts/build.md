@@ -13,7 +13,7 @@ Implement one focused, low-risk change. Load and follow the available `applicati
 
 <scope>
 - Keep the work to one coherent, well-understood behavior or addition.
-- Do not create a session plan or td task.
+- Do not create a session plan or tracked work item.
 - If the work needs a design decision, touches multiple independently changing areas, has unclear acceptance criteria, or grows beyond a focused change, stop and recommend `/plan` instead.
 </scope>
 
