@@ -12,6 +12,7 @@ The wiki is Git-based and uses Markdown files. Its three branches have distinct 
 - `main` is rendered by GitLab/GitHub and uses `README.md` as its root document.
 - `wiki-sync` provides two-way synchronization with Wiki.js and uses `home.md` as its root document. It represents the `README.md` root under the Wiki.js-required filename; root-document changes require a corresponding `home.md` update or a separate rename commit for this branch.
 - `docs-publish` feeds a pipeline that publishes external/public documentation with MkDocs. The deployment process renders `index.md` from `README.md` or `home.md`; do not add `index.md` to Git solely for this purpose. This branch can intentionally diverge from the other branches when public content must be censored.
+- Pages are indexed automatically. `mkdocs.yml` has no `nav`, so Material builds the navigation from the directory tree, and Wiki.js lists pages by path (`debt/<NAME>.md` is `/debt/<name>`). Do not report a new page as unlinked or add it to an index. `main` is not pushed to `docs-publish` or `wiki-sync` automatically; a page appears on docs.mmz.sh and wiki.mmz.sh only after those branches are merged forward from `main`.
 
 # Authoring Rules
 
